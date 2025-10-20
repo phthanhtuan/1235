@@ -1,0 +1,662 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Happy Vietnamese Women's Day 20/10</title>
+    <link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@400;700&family=Pacifico&family=Quicksand:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        /* ======================================================= */
+        /* THIẾT LẬP CHUNG                                        */
+        /* ======================================================= */
+        :root {
+            --primary-color: #ff69b4; /* Hồng dễ thương */
+            --secondary-color: #ffc0cb; /* Hồng nhạt hơn */
+            --text-color: #4a4a4a;
+            --bg-color-light: #fff0f5; /* Màu nền rất nhạt */
+            --bg-color-medium: #ffe4e1; /* Màu nền trung bình */
+            --transition-duration: 1s; /* Thời gian chuyển cảnh cơ bản */
+            --transition-ease: cubic-bezier(0.68, -0.55, 0.27, 1.55); /* Hiệu ứng nảy */
+            --delay-small: 0.3s;
+            --delay-medium: 0.6s;
+            --delay-large: 1s;
+        }
+
+        body {
+            margin: 0;
+            padding: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            background: linear-gradient(135deg, var(--bg-color-light) 0%, var(--bg-color-medium) 100%);
+            font-family: 'Quicksand', sans-serif;
+            overflow: hidden; /* Ngăn cuộn trang */
+            color: var(--text-color);
+            position: relative; /* Dành cho âm nhạc */
+        }
+
+        /* Khung màn hình chung */
+        .screen-wrapper {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            opacity: 0;
+            visibility: hidden;
+            transform: scale(0.8) translateY(20%); /* Hiệu ứng mặc định: nhỏ và hơi dịch xuống */
+            transition: opacity var(--transition-duration) ease-in-out, 
+                        transform var(--transition-duration) var(--transition-ease);
+            box-sizing: border-box;
+            padding: 20px;
+            background-color: transparent; /* Mặc định trong suốt */
+            z-index: 1; /* Đảm bảo các màn hình xếp chồng đúng */
+        }
+
+        .screen-wrapper.active {
+            opacity: 1;
+            visibility: visible;
+            transform: scale(1) translateY(0); /* Khi active, hiện ra và về vị trí ban đầu */
+            z-index: 10; /* Đưa màn hình active lên trên cùng */
+        }
+
+        /* ======================================================= */
+        /* 1. MÀN HÌNH LOADING                                     */
+        /* ======================================================= */
+        #loading-screen {
+            background: radial-gradient(circle at center, #ffffff, var(--bg-color-medium));
+            z-index: 99; /* Luôn ở trên cùng */
+            transform: none; /* Không có hiệu ứng dịch chuyển ban đầu */
+        }
+
+        #loading-screen.active {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        .spinner {
+            width: 80px;
+            height: 80px;
+            border: 8px solid rgba(255, 105, 180, 0.2);
+            border-top-color: var(--primary-color);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin-bottom: 30px;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        #loading-text {
+            font-family: 'Pacifico', cursive;
+            font-size: 2em;
+            color: var(--primary-color);
+            opacity: 0;
+            transform: translateY(20px);
+            animation: fadeInOut 2s ease-in-out infinite alternate;
+        }
+
+        @keyframes fadeInOut {
+            0% { opacity: 0.5; transform: translateY(10px); }
+            100% { opacity: 1; transform: translateY(0); }
+        }
+
+        /* ======================================================= */
+        /* 2. MÀN HÌNH WELCOME                                     */
+        /* ======================================================= */
+        #welcome-screen {
+            background: linear-gradient(to right, #fefefe, #fcefee);
+        }
+        
+        #welcome-screen h1 {
+            font-family: 'Dancing Script', cursive;
+            font-size: 4em;
+            color: var(--primary-color);
+            margin-bottom: 20px;
+            opacity: 0;
+            transform: scale(0.8);
+            transition: opacity 1s ease var(--delay-small), transform 1s var(--transition-ease) var(--delay-small);
+        }
+        #welcome-screen.active h1 {
+            opacity: 1;
+            transform: scale(1);
+        }
+
+        #welcome-screen p {
+            font-size: 1.5em;
+            color: #777;
+            opacity: 0;
+            transform: translateY(20px);
+            transition: opacity 1s ease var(--delay-medium), transform 1s var(--transition-ease) var(--delay-medium);
+        }
+        #welcome-screen.active p {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        #start-button {
+            padding: 15px 30px;
+            font-size: 1.3em;
+            background-color: var(--primary-color);
+            color: white;
+            border: none;
+            border-radius: 30px;
+            cursor: pointer;
+            margin-top: 40px;
+            box-shadow: 0 8px 20px rgba(255, 105, 180, 0.4);
+            transition: all 0.3s ease;
+            opacity: 0;
+            transform: translateY(30px);
+            transition: opacity 1s ease var(--delay-large), transform 1s var(--transition-ease) var(--delay-large), background-color 0.3s ease, box-shadow 0.3s ease;
+        }
+        #welcome-screen.active #start-button {
+            opacity: 1;
+            transform: translateY(0);
+        }
+        #start-button:hover {
+            background-color: #e05c9f;
+            box-shadow: 0 12px 25px rgba(255, 105, 180, 0.6);
+            transform: translateY(-3px) scale(1.02);
+        }
+
+
+        /* ======================================================= */
+        /* 3. MÀN HÌNH MẬT KHẨU                                   */
+        /* ======================================================= */
+        #password-screen {
+            background: linear-gradient(to top left, #fefefe, #f0e6fa);
+            transform: rotateY(90deg); /* Bắt đầu xoay nghiêng */
+        }
+        #password-screen.active {
+            transform: rotateY(0deg); /* Xoay về vị trí ban đầu */
+        }
+
+        #password-screen h2 {
+            font-family: 'Pacifico', cursive;
+            color: var(--primary-color);
+            margin-bottom: 30px;
+            font-size: 2.2em;
+            opacity: 0;
+            transform: translateY(-20px);
+            transition: opacity 0.8s ease, transform 0.8s ease;
+        }
+        #password-screen.active h2 {
+            opacity: 1;
+            transform: translateY(0);
+            transition-delay: var(--delay-small);
+        }
+
+        #password-input {
+            padding: 15px;
+            font-size: 1.3em;
+            border: 2px solid var(--secondary-color);
+            border-radius: 10px;
+            text-align: center;
+            width: 280px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+            transition: all 0.4s var(--transition-ease);
+            opacity: 0;
+            transform: scale(0.9);
+        }
+        #password-screen.active #password-input {
+            opacity: 1;
+            transform: scale(1);
+            transition-delay: var(--delay-medium);
+        }
+        #password-input:focus {
+            box-shadow: 0 0 20px rgba(255, 105, 180, 0.4);
+            border-color: var(--primary-color);
+            outline: none;
+            transform: scale(1.03);
+        }
+        #error-message {
+            color: red;
+            margin-top: 15px;
+            height: 25px;
+            font-size: 1.1em;
+        }
+
+        /* Nút xác nhận mới */
+        #confirm-password-button {
+            padding: 12px 28px;
+            font-size: 1.2em;
+            background-color: var(--primary-color);
+            color: white;
+            border: none;
+            border-radius: 25px;
+            cursor: pointer;
+            margin-top: 20px;
+            box-shadow: 0 6px 15px rgba(255, 105, 180, 0.3);
+            opacity: 0;
+            transform: translateY(20px);
+            transition: opacity 0.8s ease, transform 0.8s var(--transition-ease), background-color 0.3s ease, box-shadow 0.3s ease;
+        }
+        #password-screen.active #confirm-password-button {
+            opacity: 1;
+            transform: translateY(0);
+            transition-delay: var(--delay-large);
+        }
+        #confirm-password-button:hover {
+            background-color: #e05c9f;
+            box-shadow: 0 10px 20px rgba(255, 105, 180, 0.5);
+            transform: translateY(-2px) scale(1.02);
+        }
+        #confirm-password-button:disabled {
+            background-color: #cccccc;
+            cursor: not-allowed;
+            box-shadow: none;
+        }
+
+
+        #password-screen small {
+            color: #888;
+            margin-top: 15px;
+            font-style: italic;
+            opacity: 0;
+            transform: translateY(10px);
+            transition: opacity 0.8s ease, transform 0.8s ease;
+        }
+        #password-screen.active small {
+            opacity: 1;
+            transform: translateY(0);
+            transition-delay: 1.3s; /* Delay sau nút xác nhận */
+        }
+
+        /* Hiệu ứng rung khi sai mật khẩu */
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            20%, 60% { transform: translateX(-10px); }
+            40%, 80% { transform: translateX(10px); }
+        }
+        .error-shake {
+            animation: shake 0.5s;
+        }
+
+
+        /* ======================================================= */
+        /* 4. MÀN HÌNH CUỐI (HOA VÀ THƯ)                           */
+        /* ======================================================= */
+        #final-screen {
+            background: linear-gradient(to bottom right, #fbfbfb, #ffecf5);
+            transform: translateY(100vh); /* Bắt đầu từ dưới */
+        }
+        #final-screen.active {
+            transform: translateY(0); /* Trượt lên */
+        }
+
+        /* Updated: Small blooming flower garden */
+        .flower-garden {
+            position: relative;
+            width: 300px;
+            height: 150px; /* Chiều cao thấp hơn để trông như vườn */
+            transform: scale(0.8) translateY(50px);
+            opacity: 0;
+            transition: all 1.5s var(--transition-ease);
+            margin-bottom: 30px;
+            display: flex; /* Dùng flexbox để sắp xếp hoa */
+            justify-content: center;
+            align-items: flex-end; /* Đặt hoa ở dưới */
+            flex-wrap: wrap; /* Cho phép hoa xuống dòng */
+            gap: 15px; /* Khoảng cách giữa các bông hoa */
+        }
+        #final-screen.active .flower-garden {
+            opacity: 1;
+            transform: scale(1) translateY(0);
+            transition-delay: var(--delay-medium);
+        }
+
+        .flower-garden .garden-flower {
+            position: relative;
+            width: 50px;
+            height: 50px;
+            background-color: var(--primary-color); /* Màu hồng chính */
+            border-radius: 50%;
+            box-shadow: 0 3px 10px rgba(0,0,0,0.1);
+            z-index: 2;
+            transform: scale(0); /* Bắt đầu nhỏ */
+            animation: bloom 1s forwards ease-out var(--flower-delay); /* Hiệu ứng nở */
+        }
+        .flower-garden .garden-flower:nth-child(1) { --flower-delay: 0.2s; background-color: #ff69b4; }
+        .flower-garden .garden-flower:nth-child(2) { --flower-delay: 0.4s; background-color: #ffc0cb; }
+        .flower-garden .garden-flower:nth-child(3) { --flower-delay: 0.6s; background-color: #f08080; } /* Coral */
+        .flower-garden .garden-flower:nth-child(4) { --flower-delay: 0.8s; background-color: #ffb6c1; } /* Light pink */
+        .flower-garden .garden-flower:nth-child(5) { --flower-delay: 1.0s; background-color: #e6e6fa; } /* Lavender */
+        .flower-garden .garden-flower:nth-child(6) { --flower-delay: 1.2s; background-color: #ff7f50; } /* Coral orange */
+        .flower-garden .garden-flower:nth-child(7) { --flower-delay: 1.4s; background-color: #da70d6; } /* Orchid */
+        .flower-garden .garden-flower:nth-child(8) { --flower-delay: 1.6s; background-color: #ffe4e1; } /* Misty rose */
+
+
+        .flower-garden .garden-flower::before { /* nhụy hoa */
+            content: '';
+            position: absolute;
+            width: 15px;
+            height: 15px;
+            background-color: #ffd700; /* Vàng */
+            border-radius: 50%;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            box-shadow: 0 0 5px rgba(0,0,0,0.1);
+        }
+
+        @keyframes bloom {
+            0% { transform: scale(0); opacity: 0; }
+            70% { transform: scale(1.1); opacity: 1; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+
+        /* Thêm cỏ hoặc nền vườn */
+        .flower-garden::after {
+            content: '';
+            position: absolute;
+            bottom: -10px; /* Hơi nhô ra ngoài */
+            left: 0;
+            width: 100%;
+            height: 30px;
+            background-color: #8bc34a; /* Màu xanh lá cây của cỏ */
+            border-radius: 0 0 10px 10px;
+            z-index: 0;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+        /* Phong bì thư */
+        .envelope {
+            position: relative;
+            width: 350px;
+            height: 220px;
+            background-color: #ffffff;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15);
+            margin-top: 30px;
+            cursor: pointer;
+            perspective: 1000px; /* Cho hiệu ứng 3D */
+            transform-style: preserve-3d;
+            transform: translateY(50px) scale(0.8) rotateX(45deg);
+            opacity: 0;
+            transition: all 1.5s var(--transition-ease);
+        }
+        #final-screen.active .envelope {
+            opacity: 1;
+            transform: translateY(0) scale(1) rotateX(0deg);
+            transition-delay: var(--delay-large);
+        }
+
+        .envelope .flap {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 50%;
+            background-color: #f7e1e6; /* Màu nhạt hơn cho nắp */
+            border-radius: 15px 15px 0 0;
+            transform-origin: top;
+            transition: transform 0.8s var(--transition-ease);
+            z-index: 2;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+
+        .envelope.open .flap {
+            transform: rotateX(180deg); /* Mở nắp */
+        }
+
+        .envelope .letter-content {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            padding: 25px;
+            box-sizing: border-box;
+            background-color: #fffaf0; /* Giấy màu kem */
+            border-radius: 15px;
+            text-align: left;
+            overflow-y: auto; /* Cuộn nếu nội dung dài */
+            transform: translateY(0) scale(0.9);
+            opacity: 0;
+            transition: transform 0.8s var(--transition-ease) 0.5s, opacity 0.8s ease 0.5s;
+            z-index: 1; /* Nằm dưới nắp khi đóng */
+        }
+
+        .envelope.open .letter-content {
+            opacity: 1;
+            transform: translateY(-20px) scale(1); /* Hơi nhô lên */
+            transition-delay: 0.8s; /* Sau khi nắp mở */
+        }
+
+        .letter-content h3 {
+            font-family: 'Dancing Script', cursive;
+            color: var(--primary-color);
+            margin-top: 0;
+            border-bottom: 2px dashed var(--secondary-color);
+            padding-bottom: 10px;
+            text-align: center;
+            font-size: 1.8em;
+        }
+        .letter-content p {
+            line-height: 1.8;
+            font-size: 1.05em;
+            color: #555;
+            margin-bottom: 15px;
+        }
+        .letter-content p:last-child {
+            text-align: right;
+            font-family: 'Pacifico', cursive;
+            font-size: 1.2em;
+            color: var(--primary-color);
+            margin-top: 30px;
+        }
+
+        /* Nút âm nhạc */
+        #music-toggle {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            width: 50px;
+            height: 50px;
+            background-color: rgba(255, 105, 180, 0.7);
+            color: white;
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 1.5em;
+            cursor: pointer;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+            transition: background-color 0.3s ease, transform 0.3s ease;
+            z-index: 100;
+        }
+        #music-toggle:hover {
+            background-color: var(--primary-color);
+            transform: scale(1.1);
+        }
+        #music-toggle.playing {
+            animation: pulse-music 1.5s infinite alternate;
+        }
+
+        @keyframes pulse-music {
+            from { box-shadow: 0 0 0 0 rgba(255, 105, 180, 0.7); }
+            to { box-shadow: 0 0 0 10px rgba(255, 105, 180, 0); }
+        }
+
+    </style>
+</head>
+<body>
+
+    <div id="music-toggle" class="playing">🎵</div>
+    <audio id="background-music" loop>
+        <source src="https://www.bensound.com/bensound-music/bensound-love.mp3" type="audio/mpeg">
+        Your browser does not support the audio element.
+    </audio>
+
+    <div id="loading-screen" class="screen-wrapper active">
+        <div class="spinner"></div>
+        <div id="loading-text">Loading...</div>
+    </div>
+
+    <div id="welcome-screen" class="screen-wrapper">
+        <h1>Chào mừng đến với món quà nhỏ!</h1>
+        <p>Có một điều đặc biệt đang chờ bạn.</p>
+        <button id="start-button">Bắt đầu nào!</button>
+    </div>
+
+    <div id="password-screen" class="screen-wrapper">
+        <h2>Để mở khóa món quà, bạn cần mật mã bí mật.</h2>
+        <input type="password" id="password-input" placeholder="Nhập mật khẩu" maxlength="10">
+        <div id="error-message"></div>
+        <button id="confirm-password-button">Xác nhận</button>
+        <small>(Gợi ý: Ngày tháng năm sinh của bạn)</small>
+    </div>
+
+    <div id="final-screen" class="screen-wrapper">
+        <div class="flower-garden">
+            <div class="garden-flower"></div>
+            <div class="garden-flower"></div>
+            <div class="garden-flower"></div>
+            <div class="garden-flower"></div>
+            <div class="garden-flower"></div>
+            <div class="garden-flower"></div>
+            <div class="garden-flower"></div>
+            <div class="garden-flower"></div>
+        </div>
+        
+        <div class="envelope" id="envelope">
+            <div class="flap"></div>
+            <div class="letter-content">
+                <h3>❤️ Chúc Mừng Ngày Phụ Nữ Việt Nam 20/10 ❤️</h3>
+                <p>Hi!</p>
+                <p>
+                    Hôm nay là một ngày thật đặc biệt, 20/10 - Ngày Phụ Nữ Việt Nam. 
+                    Gửi đến bạn, người con gái kiên cường nhất t từng gặp,
+                    những lời chúc chân thành và ngọt ngào nhất. Chúc bạn chân cứng đá mềm, đường xa không mỏi, đường đời hết khóc nhè, luôn xinh đẹp, 
+                    tỏa sáng, rạng rỡ và tràn đầy năng lượng tích cực như những đóa hoa.
+                </p>
+                <p>
+                    Chúc bạn một ngày tốt lành, luôn vui vẻ, yêu đời và tràn đầy năng lượng nhé!
+Cảm ơn vì.... Mong mọi điều tốt đẹp nhất sẽ đến với bạn.
+Cuộc sống có thể không phải lúc nào cũng dễ dàng, nhưng hãy nhớ rằng luôn có tớ ở bên cạnh cậu. Cố lên nhé!
+Chúc cậu luôn giữ được nụ cười trên môi và ngọn lửa nhiệt huyết trong tim.
+Mong rằng mỗi ngày của cậu đều là một ngày ý nghĩa và đáng nhớ..
+                </p>
+                <p>
+                    Mong bạn sẽ luôn hạnh phúc và đạt được mọi ước mơ của mình. Món quà này 
+                    nhỏ thôi, nhưng chứa đựng tất cả nỗ lực và sự trân trọng của bạn dành cho bạn.
+                </p>
+                <p>Hói,<br>Thanh Tuânn.</p>
+            </div>
+        </div>
+        <p style="margin-top: 20px; color: #777;">(Nhấn vào phong bì để mở ra nhé!)</p>
+    </div>
+
+    <script>
+        // Mật khẩu bí mật (Bạn có thể thay đổi, ví dụ: "01012000" cho ngày 01/01/2000)
+        const SECRET_PASSWORD = "25022006"; 
+
+        const loadingScreen = document.getElementById('loading-screen');
+        const welcomeScreen = document.getElementById('welcome-screen');
+        const passwordScreen = document.getElementById('password-screen');
+        const finalScreen = document.getElementById('final-screen');
+
+        const startButton = document.getElementById('start-button');
+        const passwordInput = document.getElementById('password-input');
+        const confirmPasswordButton = document.getElementById('confirm-password-button');
+        const errorMessage = document.getElementById('error-message');
+        const envelope = document.getElementById('envelope');
+
+        const backgroundMusic = document.getElementById('background-music');
+        const musicToggle = document.getElementById('music-toggle');
+
+        let currentScreen = loadingScreen;
+
+        // --- Hàm chuyển màn hình mượt mà ---
+        function transitionTo(nextScreen) {
+            if (currentScreen) {
+                currentScreen.classList.remove('active');
+                // Chờ cho màn hình cũ transition xong trước khi màn hình mới xuất hiện
+                setTimeout(() => {
+                    nextScreen.classList.add('active');
+                    currentScreen = nextScreen; // Cập nhật màn hình hiện tại
+                }, 800); // Khoảng thời gian này nên nhỏ hơn hoặc bằng --transition-duration
+            } else {
+                nextScreen.classList.add('active');
+                currentScreen = nextScreen;
+            }
+        }
+
+        // --- Âm nhạc ---
+        musicToggle.addEventListener('click', () => {
+            if (backgroundMusic.paused) {
+                backgroundMusic.play();
+                musicToggle.textContent = '🎵';
+                musicToggle.classList.add('playing');
+            } else {
+                backgroundMusic.pause();
+                musicToggle.textContent = '🔇';
+                musicToggle.classList.remove('playing');
+            }
+        });
+
+        // --- QUY TRÌNH CHUYỂN CẢNH ---
+
+        // 1. Màn hình Loading
+        window.addEventListener('load', () => {
+            setTimeout(() => {
+                transitionTo(welcomeScreen);
+                // Sau khi welcomeScreen hiện, phát nhạc
+                backgroundMusic.play().catch(e => console.log("Autoplay prevented:", e));
+            }, 3000); // Loading trong 3 giây
+        });
+
+        // 2. Màn hình Welcome -> Mật khẩu
+        startButton.addEventListener('click', () => {
+            transitionTo(passwordScreen);
+            setTimeout(() => { // Cho một chút delay để focus sau khi màn hình xuất hiện
+                passwordInput.focus();
+            }, 800); 
+        });
+
+        // 3. Màn hình Mật khẩu -> Màn hình cuối
+        function checkPassword() {
+            const enteredPassword = passwordInput.value.trim();
+            if (enteredPassword === SECRET_PASSWORD) {
+                errorMessage.textContent = 'Mật khẩu chính xác! Đang mở quà...';
+                errorMessage.style.color = 'green';
+                passwordInput.disabled = true; // Vô hiệu hóa input
+                confirmPasswordButton.disabled = true; // Vô hiệu hóa nút
+
+                setTimeout(() => {
+                    transitionTo(finalScreen);
+                }, 1000); // Chờ 1 giây để thông báo rồi chuyển
+
+            } else {
+                errorMessage.textContent = 'Mật khẩu sai rồi! Thử lại nhé.';
+                passwordInput.value = ''; // Xóa nội dung đã nhập
+                passwordInput.classList.add('error-shake'); // Tạo hiệu ứng rung
+                setTimeout(() => {
+                    passwordInput.classList.remove('error-shake');
+                }, 500);
+            }
+        }
+
+        // Lắng nghe sự kiện nhấn Enter
+        passwordInput.addEventListener('keydown', function(event) {
+            if (event.key === 'Enter') {
+                checkPassword();
+            }
+        });
+
+        // Lắng nghe sự kiện click nút xác nhận
+        confirmPasswordButton.addEventListener('click', checkPassword);
+
+
+        // 4. Mở phong bì
+        envelope.addEventListener('click', () => {
+            envelope.classList.toggle('open');
+        });
+
+    </script>
+</body>
+</html>
